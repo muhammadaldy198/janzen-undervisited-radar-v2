@@ -165,11 +165,14 @@ def main():
     inputs = []
     if len(sys.argv) > 1:
         inputs = [(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)]
-    elif os.path.isdir("/input"):
-        for name in sorted(os.listdir("/input")):
-            if name.endswith(".in"):
-                inputs.append((os.path.join("/input", name),
-                               os.path.join("/output", name[:-3] + ".out")))
+    else:
+        input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+        output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        if os.path.isdir(input_dir):
+            for name in sorted(os.listdir(input_dir)):
+                if name.endswith(".in"):
+                    inputs.append((os.path.join(input_dir, name),
+                                   os.path.join(output_dir, name[:-3] + ".out")))
     for source, target in inputs:
         with open(source, "r", encoding="utf-8-sig") as handle:
             snapshot = json.load(handle)
